@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.5.0 (2026-11-20)
+"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.6.0 (2026-11-26)
 
   python3 tools/build-facilitate.py
 
@@ -9,6 +9,8 @@ build-catalyst.py, the one canonical list), stamps the page, and guards against 
 promise words (NO PROMISES IN PUBLIC COPY). The changelog stays here and in CHANGELOG.md, never on the page.
 
 Changelog
+  1.6.0  The dates section is only the form to send Colton your dates: the twelve-month calendar, its legend and note,
+         and "The dates that do not move" are gone, and the top button reads "Send your dates" (Colton, 2026-11-26).
   1.5.0  Popular retreats: Ikigai moves ahead of the life wheel, which is now the Life Snapshot, a square holding nine
          circles with an icon for each area of life ({{SVG:name}} inlines facilitate/img/<name>, so its drawing draws in like
          the others); the line under the heading is in Colton's words (Colton, 2026-11-20).
@@ -28,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("bc", os.path.join(ROOT, "tools", "build-catalyst.py"))
 bc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bc)
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 D = os.path.join(ROOT, "facilitate")
 STAMP = subprocess.check_output(["date", "+Updated %a / %Y-%m-%d / %-I:%M %p CT"], text=True).strip()
 
