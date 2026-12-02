@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.6.0 (2026-11-26)
+"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.6.1 (2026-12-02)
 
   python3 tools/build-facilitate.py
 
@@ -9,6 +9,10 @@ build-catalyst.py, the one canonical list), stamps the page, and guards against 
 promise words (NO PROMISES IN PUBLIC COPY). The changelog stays here and in CHANGELOG.md, never on the page.
 
 Changelog
+  1.6.1  The quote blocks mix the forums: no two quotes in a row come from the same forum, and one forum's quotes are
+         spaced evenly through both blocks (the old filter looked for a label the quotes no longer carry, so "What
+         forums say" was empty and eight quotes from one forum ran first in the last block). The row of dots, which
+         wrapped to a second line, is a previous and next button with a count (Colton, 2026-12-02).
   1.6.0  The dates section is only the form to send Colton your dates: the twelve-month calendar, its legend and note,
          and "The dates that do not move" are gone, and the top button reads "Send your dates" (Colton, 2026-11-26).
   1.5.0  Popular retreats: Ikigai moves ahead of the life wheel, which is now the Life Snapshot, a square holding nine
@@ -30,7 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("bc", os.path.join(ROOT, "tools", "build-catalyst.py"))
 bc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bc)
 
-VERSION = "1.6.0"
+VERSION = "1.6.1"
 D = os.path.join(ROOT, "facilitate")
 STAMP = subprocess.check_output(["date", "+Updated %a / %Y-%m-%d / %-I:%M %p CT"], text=True).strip()
 
@@ -59,11 +63,41 @@ def quote_pick(sub):
             used.add(id(q)); return q_html(q, "pick")
     return ""
 
+def forum_of(q):
+    """The forum a quote came from, without ", on video" and the like, so one forum counts once."""
+    return str(q.get("where", "")).split(",")[0].strip().lower()
+
+def spread(items):
+    """Order quotes so one forum's quotes sit as far apart as the list allows and never open the block.
+    Forums with several quotes take evenly spaced places first; the rest keep their file order in the gaps."""
+    groups = {}
+    for q in items: groups.setdefault(forum_of(q), []).append(q)
+    out = [None] * len(items)
+    multi = sorted((g for g in groups.values() if len(g) > 1), key=len, reverse=True)
+    for g in multi:
+        empty = [k for k, v in enumerate(out) if v is None]
+        for j, q in enumerate(g): out[empty[int((j + 0.5) * len(empty) / len(g))]] = q
+    singles = iter(q for q in items if len(groups[forum_of(q)]) == 1)
+    return [v if v is not None else next(singles) for v in out]
+
+def deal(items):
+    """Two blocks from one list: each forum's quotes are dealt in turn to one block and then the other."""
+    a, b, turn = [], [], {}
+    flip = 0
+    for q in items:
+        f = forum_of(q)
+        if f not in turn: turn[f] = flip; flip ^= 1
+        (a if turn[f] == 0 else b).append(q); turn[f] ^= 1
+    return spread(a), spread(b)
+
 def rotator(items, label):
     if not items: return ""
     inner = "".join(q_html(q) for q in items)
     for q in items: used.add(id(q))
-    return f'<div class="rotator" data-interval="8000" aria-roledescription="carousel" aria-label="{esc(label)}"><div class="rot-track">{inner}</div><div class="rot-dots" role="tablist" aria-label="Pick a quote"></div></div>'
+    nav = (f'<div class="rot-nav"><button type="button" class="rot-prev" aria-label="Previous quote">{icon("caret-left", 24)}</button>'
+           f'<span class="rot-count" aria-live="off">1 of {len(items)}</span>'
+           f'<button type="button" class="rot-next" aria-label="Next quote">{icon("caret-right", 24)}</button></div>')
+    return f'<div class="rotator" data-interval="8000" aria-roledescription="carousel" aria-label="{esc(label)}"><div class="rot-track">{inner}</div>{nav}</div>'
 
 def photo_fig(p, cls="pic"):
     cap = esc(p.get("caption", ""))
@@ -124,10 +158,9 @@ src = re.sub(r"\{\{SVG:([a-z0-9.-]+\.svg)\}\}", lambda m: re.sub(r"<\?xml[^>]*\?
 s = src.replace("{{MONTHS}}", months_html).replace("{{BLACKOUTS}}", blackouts_html)
 s = s.replace("{{QUOTE_HERO}}", quote_hero())
 s = re.sub(r"\{\{QUOTE_PICK:([^}]+)\}\}", lambda m: quote_pick(m.group(1)), s)
-sd = [q for q in quotes if str(q.get("where", "")).startswith("EO San Diego Forum") and id(q) not in used]
-s = s.replace("{{ROTATOR_SD}}", rotator(sd, "What the EO San Diego forum said"))
-rest = [q for q in quotes if id(q) not in used]
-s = s.replace("{{ROTATOR_REST}}", rotator(rest, "What other forums said"))
+first, second = deal([q for q in quotes if id(q) not in used])
+s = s.replace("{{ROTATOR_SD}}", rotator(first, "What forums said"))
+s = s.replace("{{ROTATOR_REST}}", rotator(second, "What more forums said"))
 s = s.replace("{{PHOTO_DOES}}", photo_slot("does")).replace("{{PHOTO_PRICE}}", photo_slot("price")).replace("{{PHOTO_STRIP}}", photo_strip())
 s = s.replace("{{STAMP}}", STAMP).replace("{{STAMPDATE}}", STAMP.replace("Updated ", "")).replace("{{VERSION}}", VERSION)
 s = s.replace("{{AVAIL_GENERATED}}", esc(avail.get("generated", STAMP.replace("Updated ", ""))))
