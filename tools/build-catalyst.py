@@ -103,6 +103,7 @@ SITE_PAGES = [
     ("/concepts/regionaltrainingexperience/charlotte/", "Charlotte, Nov 16 and 17"),
     ("/facilitate/", "Have Colton facilitate your retreat"),
     ("/facilitate/north-star/", "North Star, a retreat exercise"),
+    ("/facilitate/eudaimonia/", "Eudaimonia Reflection"),
     ("/masterclass/", "Forum Masterclass"),
     ("/constitution/", "Nashville Forum Constitution Template"), ("/process/open-coaching/", "Open Coaching, a process breakdown"),
     (MB + "/", "Catalyst Collective"), (MB + "/journey/", "Catalyst journeys"), (MB + "/model/", "Catalyst model"),
