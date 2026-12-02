@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build-eudaimonia.py: builds forumplaybook.com/facilitate/eudaimonia/ (the Eudaimonia Reflection). VERSION 1.0.0 (2026-12-02)
+"""build-eudaimonia.py: builds forumplaybook.com/facilitate/eudaimonia/ (the Eudaimonia Reflection). VERSION 1.1.0 (2026-12-02)
 
   python3 tools/build-eudaimonia.py
 
@@ -15,6 +15,14 @@ Global Flourishing Study survey, whose Harvard items are licensed CC BY-NC 4.0),
 stored or sent.
 
 Changelog (the full history stays here and in CHANGELOG.md, never on the page)
+  1.1.0  Colton's edits of Wed 2026-12-02: the title flips to "The Goals of a Good Life" over "The Eudaimonia
+         Reflection"; the six-sided emblem and the radar in the reading are gone (he: radar charts give no actionable
+         insight), replaced by two interactive emblems (the arch, or six sliders; hero.js) over a photo from his own
+         library shown three ways (fade, parallax, double exposure), switchable on the dev lane or with
+         ?hero=arch|sliders&photo=1|2|3; the reading is a ranked list, strongest to weakest; the signed first-person
+         "About this exercise" callout is gone; the page closes with a Disclaimer, then Sources, the organizations
+         first, and every mention of the study in the body is an anchor link down to its source. Photos in img/,
+         graded (contrast 1.08, saturation 1.15) and stripped of all metadata, GPS included.
   1.0.0  First version (Colton, 2026-12-02): Stoic framing (eudaimonia, six Greek parts, glossary), the reading,
          the two lenses (Stoicism and the GFS Wave 3 findings), meeting or retreat, and the disclaimer.
 """
@@ -24,7 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("bc", os.path.join(ROOT, "tools", "build-catalyst.py"))
 bc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bc)
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 D = os.path.join(ROOT, "facilitate", "eudaimonia")
 ICON_PY = os.path.expanduser("~/Sites/brand-assets/icons/icon.py")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -75,7 +83,14 @@ PAIRS = [("#0E0E0C", t) for t in ("#FFFFFF", "#E8E2D6", "#F6E9C9", "#F0EBE0")] +
         [("#4A4038", t) for t in ("#FFFFFF", "#E8E2D6", "#F6E9C9", "#F0EBE0")] + \
         [("#B83A14", "#FFFFFF", 4.5), ("#B83A14", "#E8E2D6", 3.0), ("#B83A14", "#F0EBE0", 4.5),
          ("#F0EBE0", "#0E0E0C"), ("#C9C2B6", "#0E0E0C"), ("#E8521A", "#0E0E0C", 4.5), ("#FFFFFF", "#B83A14", 4.5),
-         ("#4A4038", "#FFFFFF", 3.0)]  # brick on #E8E2D6 is the display heading word only (3:1); the last: the number targets edge
+         ("#4A4038", "#FFFFFF", 3.0),
+         ("#0E0E0C", "#E8521A", 4.5), ("#0E0E0C", "#DCEBEA", 4.5), ("#0E0E0C", "#F8DFD3", 4.5), ("#4A4038", "#E8E2D6", 4.5),
+         ("#C9C2B6", "#3F3F3D", 4.5), ("#F0EBE0", "#262624"), ("#0E0E0C", "#DFDBD0"),
+         ("#F0EBE0", "#3E3E3C"), ("#F0EBE0", "#353533")]
+# hero: the keystone label (pitch on burn), the result tags, the photo caption chip and the slider panel at their worst
+# (the chip and the panel are translucent pitch: measured over pure white, the brightest a photo can be), and a stone at
+# .93 opacity over pure black. Text over the photo: the hero text sits on the scrim, at least .80 pitch on a phone and
+# .84 on a desktop; over pure white (the worst a photo can be) that is #3E3E3C and #353533, both above 7:1 for linen.  # brick on #E8E2D6 is the display heading word only (3:1); the last: the number targets edge
 fails = []
 for fg, bg, *n in PAIRS:
     r = ratio(fg, bg)
@@ -95,7 +110,7 @@ s = s.replace("</body>", bc.COUNTER + "\n</body>", 1)
 
 # guards
 js = open(os.path.join(D, "reflection.js")).read()
-for name, body in (("page", s), ("reflection.js", js), ("eudaimonia.css", open(os.path.join(D, "eudaimonia.css")).read())):
+for name, body in (("page", s), ("reflection.js", js), ("hero.js", open(os.path.join(D, "hero.js")).read()), ("eudaimonia.css", open(os.path.join(D, "eudaimonia.css")).read())):
     if "\u2014" in body: sys.exit(f"guard failed: em dash in {name}")
 left = re.findall(r"\{\{[^}]*\}\}", s)
 if left: sys.exit("guard failed: leftover tokens " + ", ".join(left[:5]))

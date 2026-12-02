@@ -1,5 +1,7 @@
-/* reflection.js 1.0.0 (2026-12-02): the on-screen Eudaimonia Reflection at forumplaybook.com/facilitate/eudaimonia/.
-   Sixteen questions, 0 to 10, one at a time; then a short reading: the shape of the six parts, the part that is
+/* reflection.js 1.1.0 (2026-12-02): 1.1.0 the reading shows the six parts as a ranked list, strongest to weakest,
+   in place of the six-sided drawing (Colton: radar charts give no actionable insight).
+   1.0.0 (2026-12-02): the on-screen Eudaimonia Reflection at forumplaybook.com/facilitate/eudaimonia/.
+   Sixteen questions, 0 to 10, one at a time; then a short reading: the six parts ranked, the part that is
    holding, the part asking for attention with a Stoic question, a split inside one part, inner life against
    circumstances, and the practice to try. Everything is worked out here in the browser; nothing is stored or sent.
    The questions are Colton's own wording, not the Global Flourishing Study survey. */
@@ -142,32 +144,28 @@
     return { scores: scores, hi: hi, lo: lo, blocks: out, kin: PARTS[lo].kin };
   }
 
-  function drawChart(scores) {
-    var cx = 180, cy = 180, R = 118, svg = '';
-    var n = PARTS.length;
-    for (var ring = 1; ring <= 5; ring++) svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * ring / 5) + '" fill="none" stroke="#C4B8A8" stroke-width="' + (ring === 5 ? 1.2 : .7) + '"/>';
-    var pts = [];
-    PARTS.forEach(function (p, i) {
-      var a = -Math.PI / 2 + i * 2 * Math.PI / n;
-      var x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
-      svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#C4B8A8" stroke-width=".7"/>';
-      var r = R * Math.max(scores[i], 0.3) / 10;
-      pts.push((cx + Math.cos(a) * r).toFixed(1) + ',' + (cy + Math.sin(a) * r).toFixed(1));
-      var lx = cx + Math.cos(a) * (R + 30), ly = cy + Math.sin(a) * (R + 30);
-      var anchor = Math.abs(Math.cos(a)) < .2 ? 'middle' : (Math.cos(a) > 0 ? 'start' : 'end');
-      svg += '<text x="' + lx.toFixed(1) + '" y="' + (ly - 4).toFixed(1) + '" text-anchor="' + anchor + '" class="eu-lab">' + esc(p.name) + '</text>';
-      svg += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 16).toFixed(1) + '" text-anchor="' + anchor + '" class="eu-num">' + fmt(scores[i]) + '</text>';
+  /* the six parts as a ranked list, strongest to weakest: the order is the insight, so no drawing to decode */
+  function drawRank(r) {
+    var order = r.scores.map(function (v, i) { return i; }).sort(function (a, b) { return r.scores[b] - r.scores[a] || a - b; });
+    var even = r.scores[r.hi] - r.scores[r.lo] < 1;
+    var html = '';
+    order.forEach(function (i, k) {
+      var cls = !even && i === r.hi ? 'hi' : (!even && i === r.lo ? 'lo' : '');
+      var tag = cls === 'hi' ? '<span class="tag">Holding</span>' : (cls === 'lo' ? '<span class="tag">Asking for attention</span>' : '');
+      html += '<li class="' + cls + '"><span class="r">' + (k + 1) + '</span><span class="n">' + esc(PARTS[i].name) + tag +
+        '<span class="g">' + esc(PARTS[i].gloss) + '</span></span><span class="v">' + fmt(r.scores[i]) + '</span>' +
+        '<span class="b" aria-hidden="true"><i data-w="' + (r.scores[i] * 10) + '%" style="width:' + (matchReduce() ? r.scores[i] * 10 : 0) + '%"></i></span></li>';
     });
-    svg += '<polygon points="' + pts.join(' ') + '" fill="#E8521A" fill-opacity=".22" stroke="#B83A14" stroke-width="2" stroke-linejoin="round"/>';
-    pts.forEach(function (p) { var c = p.split(','); svg += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="4" fill="#B83A14"/>'; });
-    return svg;
+    $('rank').innerHTML = html;
+    if (!matchReduce()) requestAnimationFrame(function () { requestAnimationFrame(function () {
+      $('rank').querySelectorAll('i[data-w]').forEach(function (b) { b.style.width = b.getAttribute('data-w'); });
+    }); });
   }
 
   var last = null;
   function finish() {
     last = reading();
-    $('chart').innerHTML = drawChart(last.scores);
-    $('chart').setAttribute('aria-label', 'Your reading: ' + PARTS.map(function (p, i) { return p.name + ' ' + fmt(last.scores[i]); }).join(', '));
+    drawRank(last);
     var html = '<h3>Your reading</h3>';
     last.blocks.forEach(function (b) { html += '<div class="eu-block"><h4>' + esc(b[0]) + '</h4><p>' + esc(b[1]) + '</p></div>'; });
     html += '<p class="eu-kinline">' + esc(last.kin) + '</p>';
