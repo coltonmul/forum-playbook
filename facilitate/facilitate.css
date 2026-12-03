@@ -1,4 +1,5 @@
-/* facilitate.css 1.4.2 (2026-12-02): the quote blocks hold every quote in one grid cell, so the box keeps one height for every quote and the previous and next row stays put.
+/* facilitate.css 1.4.3 (2026-12-03): .byline under the headline says who Colton facilitates for.
+   1.4.2 (2026-12-02): the quote blocks hold every quote in one grid cell, so the box keeps one height for every quote and the previous and next row stays put.
    1.4.1 (2026-12-02): the quote blocks step with a previous and next button and a count (.rot-nav); the row of dots wrapped to a second line.
    1.4.0 (2026-11-14): a retreat card can link to its own page (.rt-more), first the North Star card; how most themes run, before, during and after, with icons that draw in (.cad); the footer line's own words ("Email") read on the dark footer (they were Pitch on Pitch, #C9C2B6 on #0E0E0C is 10.9:1).
    1.3.0 (2026-10-28): Popular retreats, six cards with their pictures (the last block); the four 10px and 11px sizes raised to 12px.
@@ -29,6 +30,7 @@ a { color: #1F5A80; }
 .kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--burn); margin: 0 0 12px; }
 h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(52px, 10vw, 112px); line-height: .9; letter-spacing: -1px; text-transform: uppercase; margin: 0 0 18px; text-wrap: balance; }
 h1 b { color: var(--burn); font-weight: 900; }
+.byline { font-family: var(--font-mono); font-size: 13px; letter-spacing: .04em; line-height: 1.5; max-width: 720px; margin: -4px 0 20px; padding-left: 12px; border-left: 2px solid var(--burn); color: var(--ink-on-dark); }
 .lede { font-size: 20px; font-weight: 300; line-height: 1.5; max-width: 720px; margin: 0 0 24px; color: var(--ink-on-dark); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 18px; font-family: var(--font-mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border: 1px solid transparent; transition: transform .25s cubic-bezier(.2,.9,.3,1.3), background .2s; }

@@ -6,6 +6,8 @@
 
 ## 2026-12-03 (Thu)
 
+- **/facilitate/ 1.6.4: twenty more quotes and a byline** (Colton, 2026-12-03: "you can just put either EO or YPO member", Principle Energy as "YPO member, corporate retreat"; and a byline toward the top saying who he facilitates for). Twenty comments from the post-retreat survey results join the two quote blocks, labelled "EO member" or "YPO member" plus the chapter; the blocks hold 39 quotes and still never show one forum twice in a row. Under the headline: "Colton facilitates retreats for forums, peer groups, executive forums, chapters and executive teams."
+
 - **/facilitate/ 1.6.3: a different quote at the top** (Colton, 2026-12-03: the "four facilitators" quote at the very top "looks mean to other trainers" and "bombastic"; it can be one of the first quotes in the rotation). The band quote under the hero is now the Winnipeg quote. The South Florida quote sits second in the first quote block. San Diego quotes are split three and three between the two blocks.
 
 ## 2026-12-02 (Wed)

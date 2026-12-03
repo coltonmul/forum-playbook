@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.6.3 (2026-12-03)
+"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.6.4 (2026-12-03)
 
   python3 tools/build-facilitate.py
 
@@ -9,6 +9,8 @@ build-catalyst.py, the one canonical list), stamps the page, and guards against 
 promise words (NO PROMISES IN PUBLIC COPY). The changelog stays here and in CHANGELOG.md, never on the page.
 
 Changelog
+  1.6.4  Twenty more quotes from the post-retreat surveys, labelled "EO member" or "YPO member" plus the chapter (Colton, 2026-12-03); a "forum" field in quotes.json
+         keeps the never-back-to-back rule working for those labels. A byline under the headline says who Colton facilitates for.
   1.6.3  The top quote is Winnipeg; the South Florida "four facilitators" quote moved into the first block, second in line (Colton: at the top it reads as a dig at other trainers).
   1.6.2  Quotes: every label names a forum (no format tags, no bare "Forum"); quotes.json runs strongest first; each block keeps that order but never puts one forum
          next to itself (also across the wrap), and the build fails if it cannot; the new quotes come from the facilitator profile PDF and the ForumSherpa emails.
@@ -37,7 +39,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("bc", os.path.join(ROOT, "tools", "build-catalyst.py"))
 bc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bc)
 
-VERSION = "1.6.3"
+VERSION = "1.6.4"
 D = os.path.join(ROOT, "facilitate")
 STAMP = subprocess.check_output(["date", "+Updated %a / %Y-%m-%d / %-I:%M %p CT"], text=True).strip()
 
@@ -67,8 +69,8 @@ def quote_pick(sub):
     return ""
 
 def forum_of(q):
-    """The forum a quote came from: the label up to the first comma, so one forum counts once."""
-    return str(q.get("where", "")).split(",")[0].strip().lower()
+    """The forum a quote came from: its "forum" field when the label is a member label ("EO member, Minnesota"), else the label up to the first comma, so one forum counts once."""
+    return str(q.get("forum") or q.get("where", "")).split(",")[0].strip().lower()
 
 def order_block(items):
     """Keep the strength order as closely as possible while no two quotes from one forum sit side by side,
