@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.6.1 (2026-12-02)
+"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.6.2 (2026-12-02)
 
   python3 tools/build-facilitate.py
 
@@ -9,6 +9,8 @@ build-catalyst.py, the one canonical list), stamps the page, and guards against 
 promise words (NO PROMISES IN PUBLIC COPY). The changelog stays here and in CHANGELOG.md, never on the page.
 
 Changelog
+  1.6.2  Quotes: every label names a forum (no format tags, no bare "Forum"); quotes.json runs strongest first; each block keeps that order but never puts one forum
+         next to itself (also across the wrap), and the build fails if it cannot; the new quotes come from the facilitator profile PDF and the ForumSherpa emails.
   1.6.1  The quote blocks mix the forums: no two quotes in a row come from the same forum, and one forum's quotes are
          spaced evenly through both blocks (the old filter looked for a label the quotes no longer carry, so "What
          forums say" was empty and eight quotes from one forum ran first in the last block). The row of dots, which
@@ -34,7 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("bc", os.path.join(ROOT, "tools", "build-catalyst.py"))
 bc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bc)
 
-VERSION = "1.6.1"
+VERSION = "1.6.2"
 D = os.path.join(ROOT, "facilitate")
 STAMP = subprocess.check_output(["date", "+Updated %a / %Y-%m-%d / %-I:%M %p CT"], text=True).strip()
 
@@ -64,35 +66,37 @@ def quote_pick(sub):
     return ""
 
 def forum_of(q):
-    """The forum a quote came from, without ", on video" and the like, so one forum counts once."""
+    """The forum a quote came from: the label up to the first comma, so one forum counts once."""
     return str(q.get("where", "")).split(",")[0].strip().lower()
 
-def spread(items):
-    """Order quotes so one forum's quotes sit as far apart as the list allows and never open the block.
-    Forums with several quotes take evenly spaced places first; the rest keep their file order in the gaps."""
-    groups = {}
-    for q in items: groups.setdefault(forum_of(q), []).append(q)
-    out = [None] * len(items)
-    multi = sorted((g for g in groups.values() if len(g) > 1), key=len, reverse=True)
-    for g in multi:
-        empty = [k for k, v in enumerate(out) if v is None]
-        for j, q in enumerate(g): out[empty[int((j + 0.5) * len(empty) / len(g))]] = q
-    singles = iter(q for q in items if len(groups[forum_of(q)]) == 1)
-    return [v if v is not None else next(singles) for v in out]
+def order_block(items):
+    """Keep the strength order as closely as possible while no two quotes from one forum sit side by side,
+    counting the wrap from the last back to the first. Takes the strongest remaining quote whose forum differs
+    from the one before it; backs up when that paints the block into a corner. Returns None if no order exists."""
+    n = len(items)
+    def ok(a, b): return forum_of(a) != forum_of(b)
+    def walk(chosen, rest):
+        if not rest: return chosen if n < 2 or ok(chosen[-1], chosen[0]) else None
+        for k, q in enumerate(rest):
+            if chosen and not ok(chosen[-1], q): continue
+            got = walk(chosen + [q], rest[:k] + rest[k + 1:])
+            if got: return got
+        return None
+    return walk([], list(items))
 
 def deal(items):
-    """Two blocks from one list: each forum's quotes are dealt in turn to one block and then the other."""
-    a, b, turn = [], [], {}
-    flip = 0
-    for q in items:
-        f = forum_of(q)
-        if f not in turn: turn[f] = flip; flip ^= 1
-        (a if turn[f] == 0 else b).append(q); turn[f] ^= 1
-    return spread(a), spread(b)
+    """Two blocks from one list that is already in strength order: quotes go to each block in turn, so both blocks
+    open with their strongest, then each block is ordered so no forum repeats back to back (build fails if it cannot)."""
+    out = []
+    for name, part in (("first", items[0::2]), ("second", items[1::2])):
+        got = order_block(part)
+        if got is None: sys.exit(f"guard failed: the {name} quote block cannot avoid two quotes from one forum in a row")
+        out.append(got)
+    return out[0], out[1]
 
 def rotator(items, label):
     if not items: return ""
-    inner = "".join(q_html(q) for q in items)
+    inner = "".join(q_html(q, "rot-item is-on" if k == 0 else "rot-item") for k, q in enumerate(items))
     for q in items: used.add(id(q))
     nav = (f'<div class="rot-nav"><button type="button" class="rot-prev" aria-label="Previous quote">{icon("caret-left", 24)}</button>'
            f'<span class="rot-count" aria-live="off">1 of {len(items)}</span>'
@@ -158,7 +162,7 @@ src = re.sub(r"\{\{SVG:([a-z0-9.-]+\.svg)\}\}", lambda m: re.sub(r"<\?xml[^>]*\?
 s = src.replace("{{MONTHS}}", months_html).replace("{{BLACKOUTS}}", blackouts_html)
 s = s.replace("{{QUOTE_HERO}}", quote_hero())
 s = re.sub(r"\{\{QUOTE_PICK:([^}]+)\}\}", lambda m: quote_pick(m.group(1)), s)
-first, second = deal([q for q in quotes if id(q) not in used])
+first, second = deal([q for q in quotes if id(q) not in used])  # quotes.json is in strength order, strongest first
 s = s.replace("{{ROTATOR_SD}}", rotator(first, "What forums said"))
 s = s.replace("{{ROTATOR_REST}}", rotator(second, "What more forums said"))
 s = s.replace("{{PHOTO_DOES}}", photo_slot("does")).replace("{{PHOTO_PRICE}}", photo_slot("price")).replace("{{PHOTO_STRIP}}", photo_strip())
