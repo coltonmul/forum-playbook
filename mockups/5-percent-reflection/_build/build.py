@@ -833,7 +833,7 @@ p { font-size: 28px; line-height: 1.32; color: #4A4038; margin-top: 22px; max-wi
   <div class="url">forumplaybook.com</div>
 </div>
 <div class="sheet"><img src="@@IMG@@"></div>
-<div class="stripe"><i style="background:#B83A14"></i><i style="background:#D4611A"></i><i style="background:#E8521A"></i><i style="background:#D4A832"></i><i style="background:#3A8A8A"></i><i style="background:#2A6E9A"></i></div>
+<div class="stripe"><i style="background:#B83A14"></i><i style="background:#E8521A"></i><i style="background:#D4A832"></i><i style="background:#3A8A8A"></i><i style="background:#2A6E9A"></i></div>
 <script>
 /* shrink the headline until it fits its column, once the real font is in */
 document.fonts.ready.then(function () {

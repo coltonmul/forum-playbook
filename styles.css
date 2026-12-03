@@ -400,11 +400,10 @@ body { overflow-x: clip; }
   top: 0; left: 0; right: 0;
   height: 3px;
   background: linear-gradient(90deg,
-    #B83A14 0%, #B83A14 16%,
-    #D4611A 16%, #D4611A 32%,
-    #E8521A 32%, #E8521A 48%,
-    #D4A832 48%, #D4A832 64%,
-    #3A8A8A 64%, #3A8A8A 80%,
+    #B83A14 0%, #B83A14 20%,
+    #E8521A 20%, #E8521A 40%,
+    #D4A832 40%, #D4A832 60%,
+    #3A8A8A 60%, #3A8A8A 80%,
     #2A6E9A 80%, #2A6E9A 100%
   );
   background-size: 300% 100%;

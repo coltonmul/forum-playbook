@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   FORUM PLAYBOOK - load sting  v1.0.0
+   FORUM PLAYBOOK - load sting  v1.1.0
    The homepage build of the 5s logo animation. Source of record for the
    video version: Projects/ForumPlaybook.com/videos/forum-playbook-logo-sting/
    on the MacBook. Same beats, same locked two-wave sweep, same easing.
@@ -32,12 +32,17 @@
   100% { opacity: 0; visibility: hidden; }
 }
 
-/* ── the six hero stripes ─────────────────────────────────────────
-   Widths are fractions of the frame, so the ladder holds at any
-   aspect ratio. All six leave at once and each decelerates to a stop
-   at its own width: blue first, the full-width Brick bar last.       */
+/* ── the five hero stripes ────────────────────────────────────────
+   Brick, Burn, Gold, Teal, Blue: the five named accents (the unnamed
+   middle orange was dropped 2026-12-02). The ladder is the six-bar
+   ladder with its top tier removed: 82, 64, 50, 36, 22 percent of a
+   third of the frame, so every bar beside the lockup keeps its old
+   width and nothing runs behind the wordmark on a desktop frame (an
+   evenly re-spaced ladder did, and failed review). All five leave at
+   once and each decelerates to a stop at its own width: blue first,
+   the Brick bar last. Durations follow the widths.                   */
 .fp-sting-stripes { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.fp-hr { position: relative; width: 100%; height: 16.6667%; overflow: hidden; }
+.fp-hr { position: relative; width: 100%; height: 20%; overflow: hidden; }
 .fp-hs {
   position: absolute; top: 0; bottom: 0; right: 0; width: 100%;
   transform-origin: right center;
@@ -49,12 +54,11 @@
 @keyframes fpBar  { from { transform: scaleX(0); } to { transform: scaleX(var(--fp-w)); } }
 @keyframes fpTint { from { opacity: 0; }           to { opacity: var(--fp-o); } }
 
-.fp-hs1 { --fp-w: 0.333333; --fp-o: 0.18; background: #B83A14; animation-duration: 1.550s, 2.093s; }
-.fp-hs2 { --fp-w: 0.273333; --fp-o: 0.15; background: #D4611A; animation-duration: 1.271s, 1.716s; }
-.fp-hs3 { --fp-w: 0.213333; --fp-o: 0.12; background: #E8521A; animation-duration: 0.992s, 1.339s; }
-.fp-hs4 { --fp-w: 0.166667; --fp-o: 0.10; background: #D4A832; animation-duration: 0.775s, 1.046s; }
-.fp-hs5 { --fp-w: 0.120000; --fp-o: 0.08; background: #3A8A8A; animation-duration: 0.558s, 0.753s; }
-.fp-hs6 { --fp-w: 0.073333; --fp-o: 0.06; background: #2A6E9A; animation-duration: 0.341s, 0.460s; }
+.fp-hs1 { --fp-w: 0.273333; --fp-o: 0.18; background: #B83A14; animation-duration: 1.271s, 1.716s; }
+.fp-hs2 { --fp-w: 0.213333; --fp-o: 0.15; background: #E8521A; animation-duration: 0.992s, 1.339s; }
+.fp-hs3 { --fp-w: 0.166667; --fp-o: 0.12; background: #D4A832; animation-duration: 0.775s, 1.046s; }
+.fp-hs4 { --fp-w: 0.120000; --fp-o: 0.09; background: #3A8A8A; animation-duration: 0.558s, 0.753s; }
+.fp-hs5 { --fp-w: 0.073333; --fp-o: 0.06; background: #2A6E9A; animation-duration: 0.341s, 0.460s; }
 
 /* ── the lockup ───────────────────────────────────────────────────
    Everything sizes off one font-size so the whole lockup scales

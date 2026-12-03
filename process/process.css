@@ -28,7 +28,7 @@ a.pb-format:hover, a.pb-format:focus-visible { transform: translateY(-3px); bord
 .pb-poster svg { width: 84px; height: 84px; color: var(--linen); }
 .pb-poster b { font-family: var(--font-display); font-weight: 900; font-size: clamp(28px, 4vw, 44px); line-height: 1; text-transform: uppercase; }
 .pb-poster span { font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--quiet-on-dark); }
-.pb-poster::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 6px; background: linear-gradient(90deg, #B83A14 0 16%, #D4611A 16% 32%, #E8521A 32% 48%, #D4A832 48% 64%, #3A8A8A 64% 80%, #2A6E9A 80%); }
+.pb-poster::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 6px; background: linear-gradient(90deg, #B83A14 0 20%, #E8521A 20% 40%, #D4A832 40% 60%, #3A8A8A 60% 80%, #2A6E9A 80%); }
 .pb-beats { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pb-beats li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; background: var(--white); border: 1px solid var(--dust); padding: 12px 14px; font-size: 16px; line-height: 1.45; }
 .pb-beats .t { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; color: var(--brick); }
