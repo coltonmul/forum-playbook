@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.6.2 (2026-12-02)
+"""build-facilitate.py: builds forumplaybook.com/facilitate/ ("Have Colton facilitate your retreat"). VERSION 1.6.3 (2026-12-03)
 
   python3 tools/build-facilitate.py
 
@@ -9,6 +9,7 @@ build-catalyst.py, the one canonical list), stamps the page, and guards against 
 promise words (NO PROMISES IN PUBLIC COPY). The changelog stays here and in CHANGELOG.md, never on the page.
 
 Changelog
+  1.6.3  The top quote is Winnipeg; the South Florida "four facilitators" quote moved into the first block, second in line (Colton: at the top it reads as a dig at other trainers).
   1.6.2  Quotes: every label names a forum (no format tags, no bare "Forum"); quotes.json runs strongest first; each block keeps that order but never puts one forum
          next to itself (also across the wrap), and the build fails if it cannot; the new quotes come from the facilitator profile PDF and the ForumSherpa emails.
   1.6.1  The quote blocks mix the forums: no two quotes in a row come from the same forum, and one forum's quotes are
@@ -36,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("bc", os.path.join(ROOT, "tools", "build-catalyst.py"))
 bc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bc)
 
-VERSION = "1.6.2"
+VERSION = "1.6.3"
 D = os.path.join(ROOT, "facilitate")
 STAMP = subprocess.check_output(["date", "+Updated %a / %Y-%m-%d / %-I:%M %p CT"], text=True).strip()
 
